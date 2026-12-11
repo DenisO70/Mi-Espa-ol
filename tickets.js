@@ -559,15 +559,14 @@ function showTicket(){
  document.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>gradeTicket(Number(button.dataset.choice)));
  updateClock();
 }
-function gradeTicket(choice){
+async function gradeTicket(choice){
  if(checked)return;
  checked=true;
  const [,v,t,p]=q,ok=t===choice;
- const state=db.tickets||={attempts:0,correct:0,reviews:{}};
- state.attempts++;
- const id=v+'.'+t+'.'+p;
- if(ok){state.correct++;delete state.reviews[id]}else state.reviews[id]=state.attempts+2;
- record(ok);
+ const item=q;
+ if(!await Sync.answer(item,ok)){if(q===item)checked=false;return}
+ if(q!==item||!document.querySelector('#ticket-score'))return;
+ const state=db.tickets;
  document.querySelectorAll('[data-choice]').forEach(button=>{
   const n=Number(button.dataset.choice);button.disabled=true;
   if(n===t)button.classList.add('right');

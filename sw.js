@@ -1,10 +1,10 @@
 const scope = self.registration.scope;
 const cachePrefix = 'mi-espanol|' + scope + '|';
 // При изменении любого файла из списка увеличьте версию кэша.
-const cacheName = cachePrefix + 'v1';
+const cacheName = cachePrefix + 'v2-sync-1';
 const assets = [
   'index.html', 'style.css', 'data.js', 'learning.js', 'noun-vocabulary.js',
-  'sections.js', 'tickets.js', 'app.js', 'pwa.js', 'illustrations.png',
+  'sections.js', 'tickets.js', 'app.js', 'sync.js', 'pwa.js', 'illustrations.png',
   'manifest.json', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ].map(path => new URL(path, scope).href);
 const assetUrls = new Set(assets);

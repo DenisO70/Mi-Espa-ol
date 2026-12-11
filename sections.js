@@ -97,9 +97,11 @@ function details(x){
 function feedback(a,status,ok,extra=''){
  return '<div class="feedback '+(ok?'':'bad')+'"><strong>'+status+'</strong>'+ (extra?'<p>'+esc(extra)+'</p>':'')+'<p><b lang="es">'+esc(a.es)+'</b>'+sound(a.es)+'</p><p>Перевод · '+esc(a.ru)+'</p><p class="breakdown">Разбор · '+esc(a.note)+'</p></div>';
 }
-function record(ok){
- today().n++;
- if(ok){today().ok++;delete db.errors[qid(q)]}else db.errors[qid(q)]=q;
+function applyStudyEvent(event){
+ const daily=db.days[event.study_day]||={n:0,ok:0,sec:0};
+ if(event.seconds){daily.sec+=event.seconds;return}
+ const q=event.question,ok=event.correct;
+ daily.n++;if(ok){daily.ok++;delete db.errors[qid(q)]}else db.errors[qid(q)]=q;
  if(q[0]==='verb'){
   const deck=db.verbDeck||={},card=deck[q[1]]||={level:0};
   db.verbReviews=(db.verbReviews||0)+1;
@@ -107,10 +109,15 @@ function record(ok){
   card.due=db.verbReviews+(ok?8*2**card.level:2);
  }
  if(q[0]==='no')markNoun(q[1],ok);
- save();
+ if(q[0]==='ticket'){
+  const state=db.tickets||={attempts:0,correct:0,reviews:{}};
+  state.attempts++;
+  const id=q.slice(1).join('.');
+  if(ok){state.correct++;delete state.reviews[id]}else state.reviews[id]=state.attempts+2;
+ }
 }
 function advancePractice(){
- if(page==='daily'&&cumulative()-sessionStart>=lessonMinutes*60){finishLesson();return}
+ if(page==='daily'&&lessonSeconds>=lessonMinutes*60){finishLesson();return}
  newQ();
  practice();
  const control=$('#ans')||$('#flip');
@@ -126,7 +133,7 @@ function flashcard(a){
   $('#flip').hidden=true;
   $('#result').innerHTML='<div class="feedback"><p><b lang="es">'+esc(a.es)+'</b>'+sound(a.es)+'</p><p class="breakdown">'+esc(a.note)+'</p></div><div class="actions" id="rating"><button class="secondary" id="again">Ещё повторить</button><button class="primary" id="known">Помню</button></div>';
   $('#known').focus();
-  function rate(ok){if(checked)return;checked=true;record(ok);advancePractice()}
+  async function rate(ok){if(checked)return;checked=true;const item=q;if(!await Sync.answer(item,ok)){if(q===item)checked=false;return}if(q===item)advancePractice()}
   $('#known').onclick=()=>rate(true);$('#again').onclick=()=>rate(false);
  };updateClock();
 }

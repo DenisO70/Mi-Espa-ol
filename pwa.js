@@ -10,6 +10,19 @@ if (location.protocol !== 'file:' && window.isSecureContext && 'serviceWorker' i
   }
   const firstVisit = !navigator.serviceWorker.controller;
   navigator.serviceWorker.register('./sw.js').then(registration => {
+    const checkUpdate = () => {
+      if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', checkUpdate);
+    if (registration.waiting) offlineNotice('Обновление готово. Закройте Mi Español и откройте снова.');
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      if (worker) worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          offlineNotice('Обновление готово. Закройте Mi Español и откройте снова.');
+        }
+      });
+    });
     const installing = registration.installing;
     if (installing) installing.addEventListener('statechange', () => {
       if (installing.state === 'redundant' && firstVisit) {
